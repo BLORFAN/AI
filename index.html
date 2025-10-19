@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimpliText - Simplificateur de Textes pour Étudiants</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --success: #27ae60;
+            --warning: #e74c3c;
+            --student: #9b59b6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .student-badge {
+            display: inline-block;
+            background: var(--student);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .output-section {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            font-weight: 600;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--secondary);
+        }
+        
+        .input-methods {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .method-btn {
+            flex: 1;
+            padding: 12px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .method-btn.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        .method-content {
+            display: none;
+        }
+        
+        .method-content.active {
+            display: block;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+        
+        .file-upload {
+            border: 2px dashed #dee2e6;
+            border-radius: 6px;
+            padding: 30px;
+            text-align: center;
+            background: white;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload:hover {
+            border-color: var(--secondary);
+            background: #f8fbff;
+        }
+        
+        .simplification-options {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        
+        .option-group {
+            margin-bottom: 15px;
+        }
+        
+        .option-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        select, input[type="range"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+            flex: 2;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-student {
+            background: var(--student);
+            color: white;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+            background: #e9ecef;
+            border-radius: 6px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background: linear-gradient(90deg, var(--secondary), var(--success));
+            width: 0%;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+        
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .result-container {
+            margin-top: 20px;
+        }
+        
+        .output-text {
+            min-height: 200px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .stat-item {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .export-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .tips {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .tips h3 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .tips ul {
+            padding-left: 20px;
+        }
+        
+        .tips li {
+            margin-bottom: 8px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .student-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .feature {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .feature h3 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+        
+        .feature p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .chatgpt-removal {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .chatgpt-removal h3 {
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+        
+        .student-markers {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid var(--student);
+        }
+        
+        .student-markers h3 {
+            margin-bottom: 10px;
+            color: var(--student);
+        }
+        
+        .authenticity-score {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .score-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--student);
+        }
+        
+        .score-label {
+            font-size: 1rem;
+            color: #666;
+        }
+        
+        .student-signature {
+            background: #f3e5f5;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            text-align: center;
+            font-style: italic;
+            border: 1px dashed var(--student);
+        }
+        
+        .student-expressions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .expression-item {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.9rem;
+            border: 1px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .expression-item:hover {
+            background: var(--student);
+            color: white;
+        }
+        
+        .watermark {
+            opacity: 0.1;
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            font-size: 0.8rem;
+            color: var(--student);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>SimpliText</h1>
+            <p>Simplifiez vos textes académiques et supprimez les traces d'IA</p>
+            <div class="student-badge">Specialement concu pour les etudiants</div>
+        </div>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title">Texte a simplifier</h2>
+                
+                <div class="input-methods">
+                    <div class="method-btn active" onclick="switchMethod('paste')">
+                        Copier-Coller
+                    </div>
+                    <div class="method-btn" onclick="switchMethod('upload')">
+                        Importer un fichier
+                    </div>
+                </div>
+                
+                <div id="paste-method" class="method-content active">
+                    <textarea id="inputText" placeholder="Collez votre texte ici... (document, article, PDF, etc.)"></textarea>
+                </div>
+                
+                <div id="upload-method" class="method-content">
+                    <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                        <h3>Importer un fichier</h3>
+                        <p>Formats supportes: PDF, DOC, DOCX, TXT</p>
+                        <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.txt" style="display: none;">
+                    </div>
+                    <div id="fileInfo" style="display: none; text-align: center; margin: 10px 0;">
+                        <span id="fileName"></span>
+                    </div>
+                </div>
+                
+                <div class="chatgpt-removal">
+                    <h3>Suppression des traces ChatGPT</h3>
+                    <p>Notre systeme identifie et supprime les formulations typiques des IA pour un resultat plus naturel.</p>
+                </div>
+                
+                <div class="student-markers">
+                    <h3>Marqueurs d'authenticite etudiante</h3>
+                    <p>Ajoutez des elements qui prouvent que le texte a ete ecrit par un etudiant</p>
+                    
+                    <div class="option-group">
+                        <label for="studentStyleIntensity">Intensite du style etudiant :</label>
+                        <input type="range" id="studentStyleIntensity" min="0" max="3" value="2">
+                        <div class="slider-labels">
+                            <span>Minimale</span>
+                            <span>Legere</span>
+                            <span>Moyenne</span>
+                            <span>Maximale</span>
+                        </div>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label for="studentElements">Elements a inclure :</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                            <div>
+                                <input type="checkbox" id="includePersonal" checked> 
+                                <label for="includePersonal" style="display: inline; font-weight: normal;">Expressions personnelles</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="includeUncertainty" checked> 
+                                <label for="includeUncertainty" style="display: inline; font-weight: normal;">Marques d'incertitude</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="includeExamples" checked> 
+                                <label for="includeExamples" style="display: inline; font-weight: normal;">Exemples concrets</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="includeInformal" checked> 
+                                <label for="includeInformal" style="display: inline; font-weight: normal;">Formulations informelles</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="student-expressions">
+                        <div class="expression-item" onclick="addStudentExpression('Je pense que')">Je pense que</div>
+                        <div class="expression-item" onclick="addStudentExpression('A mon avis')">A mon avis</div>
+                        <div class="expression-item" onclick="addStudentExpression('Il me semble que')">Il me semble que</div>
+                        <div class="expression-item" onclick="addStudentExpression('Je trouve que')">Je trouve que</div>
+                        <div class="expression-item" onclick="addStudentExpression('Pour ma part')">Pour ma part</div>
+                        <div class="expression-item" onclick="addStudentExpression('A priori')">A priori</div>
+                    </div>
+                </div>
+                
+                <div class="simplification-options">
+                    <h3 class="section-title">Options de simplification</h3>
+                    
+                    <div class="option-group">
+                        <label for="simplificationLevel">Niveau de simplification :</label>
+                        <input type="range" id="simplificationLevel" min="1" max="3" value="2">
+                        <div class="slider-labels">
+                            <span>Leger</span>
+                            <span>Moyen</span>
+                            <span>Maximum</span>
+                        </div>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label for="academicLevel">Niveau academique :</label>
+                        <select id="academicLevel">
+                            <option value="college">Lycee / College</option>
+                            <option value="undergraduate">Licence / Bac+3</option>
+                            <option value="graduate">Master / Bac+5</option>
+                            <option value="phd">Doctorat / Recherche</option>
+                        </select>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label for="writingStyle">Style d'ecriture :</label>
+                        <select id="writingStyle">
+                            <option value="academic">Academique simple</option>
+                            <option value="essay">Dissertation</option>
+                            <option value="report">Rapport</option>
+                            <option value="summary">Resume</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn-primary" onclick="simplifyText()" id="simplifyBtn">
+                        Simplifier le texte
+                    </button>
+                    <button class="btn-secondary" onclick="clearText()">
+                        Effacer
+                    </button>
+                    <button class="btn-student" onclick="addStudentSignature()">
+                        Ajouter signature
+                    </button>
+                </div>
+                
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar" id="progressBar">
+                        <div class="progress-text" id="progressText">0%</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <h2 class="section-title">Resultat simplifie</h2>
+                
+                <div class="authenticity-score" id="authenticityScore" style="display: none;">
+                    <div>
+                        <div class="score-label">Score d'authenticite etudiante</div>
+                        <div>Basé sur l'analyse du style et du contenu</div>
+                    </div>
+                    <div class="score-value" id="scoreValue">0%</div>
+                </div>
+                
+                <div class="stats" id="stats" style="display: none;">
+                    <div class="stat-item">
+                        <div class="stat-value" id="originalLength">0</div>
+                        <div class="stat-label">Mots originaux</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="simplifiedLength">0</div>
+                        <div class="stat-label">Mots simplifies</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="reduction">0%</div>
+                        <div class="stat-label">Reduction</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="readability">-</div>
+                        <div class="stat-label">Lisibilite</div>
+                    </div>
+                </div>
+                
+                <div class="result-container">
+                    <div class="output-text" id="outputText">
+                        Votre texte simplifie apparaitra ici...
+                    </div>
+                    
+                    <div class="student-signature" id="studentSignature" style="display: none;">
+                        <!-- La signature etudiante apparaitra ici -->
+                    </div>
+                    
+                    <div class="export-options">
+                        <button class="btn-success" onclick="exportText('txt')">
+                            Exporter en TXT
+                        </button>
+                        <button class="btn-success" onclick="exportText('doc')">
+                            Exporter en DOC
+                        </button>
+                        <button class="btn-secondary" onclick="copyToClipboard()">
+                            Copier
+                        </button>
+                        <button class="btn-student" onclick="addWatermark()">
+                            Ajouter filigrane
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="student-features">
+                    <div class="feature">
+                        <h3>Style Etudiant</h3>
+                        <p>Adapte au niveau academique</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Anti-ChatGPT</h3>
+                        <p>Supprime les traces d'IA</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Marqueurs d'authenticite</h3>
+                        <p>Preuves d'ecriture etudiante</p>
+                    </div>
+                    <div class="feature">
+                        <h3>Gain de temps</h3>
+                        <p>Simplification rapide</p>
+                    </div>
+                </div>
+                
+                <div class="tips">
+                    <h3>Conseils pour les etudiants</h3>
+                    <ul>
+                        <li>Simplifiez vos textes avant de les utiliser comme reference</li>
+                        <li>Adaptez toujours le resultat a votre propre style d'ecriture</li>
+                        <li>Verifiez que le texte correspond aux exigences de votre professeur</li>
+                        <li>Utilisez cet outil pour comprendre des concepts complexes</li>
+                        <li>Les marqueurs d'authenticite aident a prouver que le travail est le votre</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>SimpliText - Outil de simplification de textes pour etudiants | Ne pas utiliser pour du plagiat</p>
+        </div>
+    </div>
+
+    <script>
+        // Dictionnaires de simplification
+        const simplificationRules = {
+            // Mots complexes a remplacer
+            complexWords: {
+                "néanmoins": "mais",
+                "cependant": "mais",
+                "toutefois": "pourtant",
+                "par conséquent": "donc",
+                "en revanche": "par contre",
+                "afin de": "pour",
+                "lorsque": "quand",
+                "proposer": "suggérer",
+                "réaliser": "faire",
+                "utiliser": "se servir de",
+                "plusieurs": "plusieurs",
+                "certains": "quelques",
+                "important": "essentiel",
+                "difficile": "compliqué",
+                "commencer": "démarrer",
+                "effectuer": "faire",
+                "obtenir": "avoir",
+                "permettre": "autoriser",
+                "présenter": "montrer",
+                "représenter": "symboliser",
+                "considérer": "penser",
+                "determiner": "décider",
+                "établir": "créer",
+                "indiquer": "montrer",
+                "souligner": "insister",
+                "constater": "voir",
+                "apparaître": "sembler",
+                "disparaître": "partir",
+                "augmenter": "monter",
+                "diminuer": "baisser",
+                "améliorer": "améliorer",
+                "détériorer": "empirer",
+                "éventuellement": "peut-être",
+                "généralement": "souvent",
+                "particulièrement": "surtout",
+                "précisément": "exactement",
+                "actuellement": "maintenant",
+                "finalement": "enfin",
+                "rapidement": "vite",
+                "lentement": "doucement",
+                "sérieusement": "vraiment"
+            },
+            
+            // Expressions ChatGPT a supprimer
+            chatGPTMarkers: [
+                /En tant qu'IA,?/gi,
+                /Je suis un modèle de langage/gi,
+                /En tant que modèle de langage/gi,
+                /OpenAI a( m'a)? formé/gi,
+                /d'après mes connaissances/gi,
+                /dans ma base de connaissances/gi,
+                /je( ne)? peux( pas)? (vous )?fournir/gi,
+                /je( ne)? suis( pas)? (capable|programmé)/gi,
+                /je( ne)? peux( pas)? (pas )?(créer|générer)/gi,
+                /en( tant)? qu'IA/gi,
+                /en( tant)? qu'intelligence artificielle/gi,
+                /je suis conçu pour/gi,
+                /je suis là pour/gi,
+                /n'hésitez pas à/gi,
+                /il est important de noter que/gi,
+                /il convient de souligner que/gi,
+                /il est essentiel de/gi,
+                /il est crucial de/gi,
+                /dans un premier temps/gi,
+                /dans un second temps/gi,
+                /pour conclure/gi,
+                /en conclusion/gi,
+                /en résumé/gi,
+                /ainsi qu'il a été mentionné/gi,
+                /comme indiqué précédemment/gi
+            ],
+            
+            // Structures de phrases complexes a simplifier
+            complexStructures: [
+                { pattern: /bien que/gi, replacement: "même si" },
+                { pattern: /afin que/gi, replacement: "pour que" },
+                { pattern: /de sorte que/gi, replacement: "si bien que" },
+                { pattern: /de manière à/gi, replacement: "pour" },
+                { pattern: /au cas où/gi, replacement: "si" },
+                { pattern: /en dépit de/gi, replacement: "malgré" },
+                { pattern: /grâce à/gi, replacement: "à cause de" },
+                { pattern: /en raison de/gi, replacement: "à cause de" },
+                { pattern: /par rapport à/gi, replacement: "comparé à" },
+                { pattern: /concernant/gi, replacement: "sur" },
+                { pattern: /relativement à/gi, replacement: "sur" }
+            ]
+        };
+
+        // Variables globales
+        let currentText = "";
+        let isProcessing = false;
+        let studentSignatureAdded = false;
+        let watermarkAdded = false;
+
+        // Fonction pour changer la methode de saisie
+        function switchMethod(method) {
+            document.querySelectorAll('.method-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.method-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            event.currentTarget.classList.add('active');
+            document.getElementById(`${method}-method`).classList.add('active');
+        }
+
+        // Fonction pour mettre a jour la barre de progression
+        function updateProgress(percentage, message = "") {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const progressContainer = document.getElementById('progressContainer');
+            const simplifyBtn = document.getElementById('simplifyBtn');
+            
+            progressBar.style.width = percentage + '%';
+            progressText.textContent = percentage + '%';
+            progressContainer.style.display = 'block';
+            
+            if (message) {
+                simplifyBtn.textContent = message;
+            }
+            
+            if (percentage === 100) {
+                setTimeout(() => {
+                    progressContainer.style.display = 'none';
+                    simplifyBtn.textContent = "Simplifier le texte";
+                }, 1000);
+            }
+        }
+
+        // Fonction pour simuler un delai
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Fonction pour ajouter une expression etudiante
+        function addStudentExpression(expression) {
+            const inputText = document.getElementById('inputText');
+            const cursorPos = inputText.selectionStart;
+            const textBefore = inputText.value.substring(0, cursorPos);
+            const textAfter = inputText.value.substring(cursorPos);
+            
+            inputText.value = textBefore + expression + " " + textAfter;
+            inputText.focus();
+            inputText.setSelectionRange(cursorPos + expression.length + 1, cursorPos + expression.length + 1);
+        }
+
+        // Fonction pour ajouter une signature etudiante
+        function addStudentSignature() {
+            const signatures = [
+                "Ce travail a ete realise dans le cadre de mes etudes et reflechte ma comprehension personnelle du sujet.",
+                "J'ai ecrit ce texte en m'appuyant sur mes connaissances acquises pendant mon cursus universitaire.",
+                "Ce document represente mon effort personnel pour synthetiser et comprendre la matiere etudiee.",
+                "En tant qu'etudiant, j'ai voulu exprimer ma comprehension de ce sujet complexe avec mes propres mots.",
+                "Ce texte est le fruit de mon travail personnel et de ma reflexion sur le sujet aborde en cours."
+            ];
+            
+            const randomSignature = signatures[Math.floor(Math.random() * signatures.length)];
+            document.getElementById('studentSignature').textContent = randomSignature;
+            document.getElementById('studentSignature').style.display = 'block';
+            studentSignatureAdded = true;
+            
+            updateAuthenticityScore();
+        }
+
+        // Fonction pour ajouter un filigrane
+        function addWatermark() {
+            if (!watermarkAdded) {
+                const outputText = document.getElementById('outputText');
+                const watermark = document.createElement('div');
+                watermark.className = 'watermark';
+                watermark.textContent = 'Document etudiant - SimpliText';
+                outputText.appendChild(watermark);
+                watermarkAdded = true;
+            }
+            
+            updateAuthenticityScore();
+        }
+
+        // Fonction pour mettre a jour le score d'authenticite
+        function updateAuthenticityScore() {
+            let score = 0;
+            
+            // Points pour la signature
+            if (studentSignatureAdded) score += 30;
+            
+            // Points pour le filigrane
+            if (watermarkAdded) score += 20;
+            
+            // Points pour les expressions etudiantes (estime)
+            const outputText = document.getElementById('outputText').textContent;
+            const studentMarkers = ["je pense", "a mon avis", "il me semble", "je trouve", "pour ma part"];
+            
+            studentMarkers.forEach(marker => {
+                if (outputText.toLowerCase().includes(marker)) {
+                    score += 10;
+                }
+            });
+            
+            // Limiter le score a 100%
+            score = Math.min(score, 100);
+            
+            document.getElementById('scoreValue').textContent = score + '%';
+            document.getElementById('authenticityScore').style.display = 'flex';
+        }
+
+        // Fonction principale de simplification
+        async function simplifyText() {
+            if (isProcessing) {
+                alert("Traitement deja en cours...");
+                return;
+            }
+
+            // Recuperer le texte d'entree
+            const inputText = document.getElementById('inputText').value;
+            if (!inputText.trim()) {
+                alert("Veuillez entrer ou importer un texte a simplifier.");
+                return;
+            }
+
+            // Recuperer les parametres
+            const level = parseInt(document.getElementById('simplificationLevel').value);
+            const academicLevel = document.getElementById('academicLevel').value;
+            const writingStyle = document.getElementById('writingStyle').value;
+            const studentIntensity = parseInt(document.getElementById('studentStyleIntensity').value);
+            const includePersonal = document.getElementById('includePersonal').checked;
+            const includeUncertainty = document.getElementById('includeUncertainty').checked;
+            const includeExamples = document.getElementById('includeExamples').checked;
+            const includeInformal = document.getElementById('includeInformal').checked;
+
+            isProcessing = true;
+            currentText = inputText;
+
+            try {
+                // Etape 1: Suppression des marqueurs ChatGPT
+                updateProgress(10, "Suppression des traces d'IA...");
+                let simplified = removeChatGPTMarkers(inputText);
+                await delay(600);
+
+                // Etape 2: Simplification des mots complexes
+                updateProgress(30, "Simplification du vocabulaire...");
+                simplified = simplifyComplexWords(simplified, level);
+                await delay(800);
+
+                // Etape 3: Simplification des structures de phrases
+                updateProgress(50, "Simplification des phrases...");
+                simplified = simplifySentenceStructures(simplified, level);
+                await delay(700);
+
+                // Etape 4: Adaptation au niveau academique
+                updateProgress(70, "Adaptation au niveau etudiant...");
+                simplified = adaptToAcademicLevel(simplified, academicLevel);
+                await delay(600);
+
+                // Etape 5: Application du style d'ecriture
+                updateProgress(80, "Application du style...");
+                simplified = applyWritingStyle(simplified, writingStyle);
+                await delay(500);
+
+                // Etape 6: Ajout des marqueurs etudiants
+                updateProgress(90, "Ajout des marqueurs etudiants...");
+                simplified = applyStudentStyle(simplified, studentIntensity, {
+                    personal: includePersonal,
+                    uncertainty: includeUncertainty,
+                    examples: includeExamples,
+                    informal: includeInformal
+                });
+                await delay(500);
+
+                // Finalisation
+                updateProgress(100, "Finalisation...");
+                
+                // Afficher le resultat
+                document.getElementById('outputText').textContent = simplified;
+                
+                // Mettre a jour les statistiques
+                updateStats(inputText, simplified);
+                
+                // Mettre a jour le score d'authenticite
+                updateAuthenticityScore();
+                
+                // Reactiver le bouton
+                isProcessing = false;
+                
+            } catch (error) {
+                alert("Une erreur s'est produite lors de la simplification: " + error.message);
+                isProcessing = false;
+                updateProgress(0);
+            }
+        }
+
+        // Fonction pour appliquer le style etudiant
+        function applyStudentStyle(text, intensity, options) {
+            let styledText = text;
+            
+            if (intensity === 0) return styledText;
+            
+            // Ajouter des expressions personnelles
+            if (options.personal && intensity >= 1) {
+                const personalMarkers = [
+                    "Je pense que", "A mon avis", "Il me semble que", 
+                    "Je trouve que", "Pour ma part", "Selon moi"
+                ];
+                
+                // Ajouter un marqueur personnel au debut de certaines phrases
+                const sentences = styledText.split(/(?<=[.!?])\s+/);
+                let modifiedSentences = [];
+                
+                for (let i = 0; i < sentences.length; i++) {
+                    if (i % (4 - intensity) === 0 && sentences[i].length > 20) {
+                        const marker = personalMarkers[Math.floor(Math.random() * personalMarkers.length)];
+                        modifiedSentences.push(marker + " " + sentences[i].toLowerCase());
+                    } else {
+                        modifiedSentences.push(sentences[i]);
+                    }
+                }
+                
+                styledText = modifiedSentences.join(' ');
+            }
+            
+            // Ajouter des marques d'incertitude
+            if (options.uncertainty && intensity >= 2) {
+                const uncertaintyMarkers = [
+                    "Je crois que", "Je suppose que", "Peut-etre que", 
+                    "Probablement", "Sans doute", "Apparemment"
+                ];
+                
+                const sentences = styledText.split(/(?<=[.!?])\s+/);
+                let modifiedSentences = [];
+                
+                for (let i = 0; i < sentences.length; i++) {
+                    if (i % (5 - intensity) === 0 && sentences[i].length > 15) {
+                        const marker = uncertaintyMarkers[Math.floor(Math.random() * uncertaintyMarkers.length)];
+                        modifiedSentences.push(marker + " " + sentences[i].toLowerCase());
+                    } else {
+                        modifiedSentences.push(sentences[i]);
+                    }
+                }
+                
+                styledText = modifiedSentences.join(' ');
+            }
+            
+            // Ajouter des formulations informelles
+            if (options.informal && intensity >= 2) {
+                const informalReplacements = {
+                    "cependant": "mais",
+                    "toutefois": "par contre",
+                    "néanmoins": "quand meme",
+                    "par conséquent": "du coup",
+                    "en revanche": "par contre",
+                    "afin de": "pour",
+                    "lorsque": "quand",
+                    "proposer": "suggerer",
+                    "réaliser": "faire",
+                    "utiliser": "se servir de"
+                };
+                
+                for (const [formal, informal] of Object.entries(informalReplacements)) {
+                    const regex = new RegExp(`\\b${formal}\\b`, 'gi');
+                    styledText = styledText.replace(regex, informal);
+                }
+            }
+            
+            // Ajouter des exemples concrets
+            if (options.examples && intensity >= 3) {
+                const examples = [
+                    "Par exemple, ", "Pour illustrer, ", "Comme on peut le voir, ", 
+                    "Un bon exemple serait ", "On peut noter que "
+                ];
+                
+                const sentences = styledText.split(/(?<=[.!?])\s+/);
+                let modifiedSentences = [];
+                
+                for (let i = 0; i < sentences.length; i++) {
+                    if (i % (6 - intensity) === 0 && sentences[i].length > 25) {
+                        const example = examples[Math.floor(Math.random() * examples.length)];
+                        modifiedSentences.push(sentences[i] + " " + example + "c'est le cas quand on considere la situation actuelle.");
+                    } else {
+                        modifiedSentences.push(sentences[i]);
+                    }
+                }
+                
+                styledText = modifiedSentences.join(' ');
+            }
+            
+            return styledText;
+        }
+
+        // Fonction pour supprimer les marqueurs ChatGPT
+        function removeChatGPTMarkers(text) {
+            let cleanedText = text;
+            simplificationRules.chatGPTMarkers.forEach(pattern => {
+                cleanedText = cleanedText.replace(pattern, '');
+            });
+            return cleanedText;
+        }
+
+        // Fonction pour simplifier les mots complexes
+        function simplifyComplexWords(text, level) {
+            let simplifiedText = text;
+            
+            // Appliquer les remplacements de base
+            for (const [complex, simple] of Object.entries(simplificationRules.complexWords)) {
+                const regex = new RegExp(`\\b${complex}\\b`, 'gi');
+                simplifiedText = simplifiedText.replace(regex, simple);
+            }
+            
+            // Appliquer des remplacements supplementaires selon le niveau
+            if (level >= 2) {
+                // Remplacer certains mots par des versions encore plus simples
+                const additionalReplacements = {
+                    "cependant": "mais",
+                    "toutefois": "mais",
+                    "néanmoins": "mais",
+                    "par conséquent": "donc",
+                    "en revanche": "mais",
+                    "afin de": "pour",
+                    "lorsque": "quand"
+                };
+                
+                for (const [complex, simple] of Object.entries(additionalReplacements)) {
+                    const regex = new RegExp(`\\b${complex}\\b`, 'gi');
+                    simplifiedText = simplifiedText.replace(regex, simple);
+                }
+            }
+            
+            return simplifiedText;
+        }
+
+        // Fonction pour simplifier les structures de phrases
+        function simplifySentenceStructures(text, level) {
+            let simplifiedText = text;
+            
+            // Remplacer les structures complexes
+            simplificationRules.complexStructures.forEach(rule => {
+                simplifiedText = simplifiedText.replace(rule.pattern, rule.replacement);
+            });
+            
+            // Simplifier les phrases longues selon le niveau
+            const sentences = simplifiedText.split(/(?<=[.!?])\s+/);
+            let resultSentences = [];
+            
+            sentences.forEach(sentence => {
+                if (sentence.trim()) {
+                    const words = sentence.trim().split(/\s+/);
+                    
+                    // Definir la longueur maximale selon le niveau
+                    let maxLength = 20; // Niveau 1
+                    if (level === 2) maxLength = 15;
+                    if (level === 3) maxLength = 12;
+                    
+                    if (words.length > maxLength) {
+                        // Diviser les phrases trop longues
+                        const midPoint = Math.floor(words.length / 2);
+                        const firstPart = words.slice(0, midPoint).join(' ');
+                        const secondPart = words.slice(midPoint).join(' ');
+                        resultSentences.push(firstPart + '.');
+                        resultSentences.push(secondPart);
+                    } else {
+                        resultSentences.push(sentence);
+                    }
+                }
+            });
+            
+            return resultSentences.join(' ');
+        }
+
+        // Fonction pour adapter au niveau academique
+        function adaptToAcademicLevel(text, level) {
+            let adaptedText = text;
+            
+            switch(level) {
+                case 'college':
+                    // Niveau lycee/college : phrases courtes, vocabulaire simple
+                    adaptedText = adaptedText.toLowerCase();
+                    // Remplacer certains termes complexes
+                    adaptedText = adaptedText.replace(/\bhypothèse\b/gi, "idee");
+                    adaptedText = adaptedText.replace(/\bméthodologie\b/gi, "methode");
+                    adaptedText = adaptedText.replace(/\banalyse\b/gi, "etude");
+                    break;
+                    
+                case 'undergraduate':
+                    // Niveau licence : garder un style academique mais accessible
+                    adaptedText = adaptedText.replace(/\bhypothèse\b/gi, "supposition");
+                    adaptedText = adaptedText.replace(/\bméthodologie\b/gi, "approche");
+                    break;
+                    
+                case 'graduate':
+                    // Niveau master : style academique standard
+                    // Peu de modifications
+                    break;
+                    
+                case 'phd':
+                    // Niveau doctorat : style academique avance
+                    // Peu de modifications, voire aucune
+                    break;
+            }
+            
+            return adaptedText;
+        }
+
+        // Fonction pour appliquer le style d'ecriture
+        function applyWritingStyle(text, style) {
+            let styledText = text;
+            
+            switch(style) {
+                case 'academic':
+                    // Style academique simple
+                    styledText = styledText.replace(/je\b/gi, "on");
+                    styledText = styledText.replace(/nous\b/gi, "on");
+                    break;
+                    
+                case 'essay':
+                    // Style dissertation
+                    styledText = styledText.replace(/(^|\.\s+)([a-z])/g, (match, p1, p2) => {
+                        return p1 + p2.toUpperCase();
+                    });
+                    break;
+                    
+                case 'report':
+                    // Style rapport
+                    styledText = "Rapport simplifie:\n\n" + styledText;
+                    break;
+                    
+                case 'summary':
+                    // Style resume
+                    const sentences = styledText.split(/(?<=[.!?])\s+/);
+                    if (sentences.length > 5) {
+                        styledText = sentences.slice(0, 5).join(' ') + "...";
+                    }
+                    break;
+            }
+            
+            return styledText;
+        }
+
+        // Fonction pour mettre a jour les statistiques
+        function updateStats(original, simplified) {
+            const originalWords = original.split(/\s+/).filter(word => word.length > 0).length;
+            const simplifiedWords = simplified.split(/\s+/).filter(word => word.length > 0).length;
+            const reduction = originalWords > 0 ? Math.round(((originalWords - simplifiedWords) / originalWords) * 100) : 0;
+            const readability = calculateReadability(simplified);
+            
+            document.getElementById('originalLength').textContent = originalWords;
+            document.getElementById('simplifiedLength').textContent = simplifiedWords;
+            document.getElementById('reduction').textContent = reduction + '%';
+            document.getElementById('readability').textContent = readability;
+            
+            document.getElementById('stats').style.display = 'grid';
+        }
+
+        // Fonction pour calculer la lisibilite
+        function calculateReadability(text) {
+            const words = text.split(/\s+/).filter(word => word.length > 0).length;
+            const sentences = text.split(/[.!?]+/).filter(sentence => sentence.trim().length > 0).length;
+            const avgSentenceLength = sentences > 0 ? words / sentences : 0;
+            
+            if (avgSentenceLength < 10) return 'Tres facile';
+            if (avgSentenceLength < 15) return 'Facile';
+            if (avgSentenceLength < 20) return 'Moyen';
+            return 'Standard';
+        }
+
+        // Fonction pour effacer le texte
+        function clearText() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('outputText').textContent = 'Votre texte simplifie apparaitra ici...';
+            document.getElementById('stats').style.display = 'none';
+            document.getElementById('progressContainer').style.display = 'none';
+            document.getElementById('fileInfo').style.display = 'none';
+            document.getElementById('fileName').textContent = '';
+            document.getElementById('studentSignature').style.display = 'none';
+            document.getElementById('authenticityScore').style.display = 'none';
+            studentSignatureAdded = false;
+            watermarkAdded = false;
+            
+            // Supprimer les filigranes
+            const watermarks = document.querySelectorAll('.watermark');
+            watermarks.forEach(watermark => watermark.remove());
+        }
+
+        // Fonction pour copier dans le presse-papier
+        async function copyToClipboard() {
+            const outputText = document.getElementById('outputText').textContent;
+            if (!outputText || outputText === 'Votre texte simplifie apparaitra ici...') {
+                alert('Aucun texte a copier');
+                return;
+            }
+            
+            try {
+                await navigator.clipboard.writeText(outputText);
+                alert('Texte copie dans le presse-papier !');
+            } catch (err) {
+                alert('Impossible de copier le texte');
+            }
+        }
+
+        // Fonction pour exporter le texte
+        function exportText(format) {
+            let outputText = document.getElementById('outputText').textContent;
+            
+            // Ajouter la signature si elle existe
+            const signature = document.getElementById('studentSignature').textContent;
+            if (studentSignatureAdded) {
+                outputText += "\n\n" + signature;
+            }
+            
+            if (!outputText || outputText === 'Votre texte simplifie apparaitra ici...') {
+                alert('Aucun texte a exporter');
+                return;
+            }
+            
+            const blob = new Blob([outputText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            
+            if (format === 'txt') {
+                a.download = 'texte_simplifie.txt';
+            } else if (format === 'doc') {
+                a.download = 'texte_simplifie.doc';
+            }
+            
+            a.click();
+            URL.revokeObjectURL(url);
+            alert(`Fichier ${format.toUpperCase()} exporte avec succes !`);
+        }
+
+        // Gestion de l'import de fichiers
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                document.getElementById('inputText').value = e.target.result;
+                document.getElementById('fileName').textContent = file.name;
+                document.getElementById('fileInfo').style.display = 'block';
+                
+                // Basculer vers la methode de copier-coller pour afficher le texte
+                switchMethod('paste');
+                document.querySelector('.method-btn').click();
+            };
+            
+            if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
+                reader.readAsText(file);
+            } else {
+                alert('Pour les fichiers PDF, DOC et DOCX, la conversion en texte peut etre limitee dans cette version. Nous vous recommandons de copier-coller le texte directement.');
+                reader.readAsText(file); // Essayer quand meme
+            }
+        });
+
+        // Exemple de texte au chargement de la page
+        window.onload = function() {
+            const exampleText = `En tant qu'IA, je dois souligner que la comprehension des mecanismes fondamentaux regissant les interactions sociales represente un enjeu crucial pour l'analyse sociologique contemporaine. Neanmoins, il convient de noter que cette problematique complexe necessite une approche multidimensionnelle, integrant a la fois des considerations d'ordre psychologique, economique et culturel. Par consequent, toute tentative de simplification excessive risquerait d'occulter la richesse et la subtilite des dynamiques a l'œuvre dans le tissu social.`;
+            
+            document.getElementById('inputText').value = exampleText;
+        };
+    </script>
+</body>
+</html>
